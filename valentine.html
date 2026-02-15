@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>for you</title>
+
+  <!-- Handwritten-ish font for the final full-letter page -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#07070b;
+      --panel:rgba(10,10,16,.55);
+      --ink:rgba(255,255,255,.90);
+      --muted:rgba(255,255,255,.65);
+      --hair:rgba(255,255,255,.12);
+      --accent:#ffd1dc;
+      --accent2:#ff4d7d;
+      --shadow: 0 24px 80px rgba(0,0,0,.45);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      --hand: "Homemade Apple", cursive;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:
+        radial-gradient(900px 600px at 20% 12%, rgba(255,77,125,.10), transparent 60%),
+        radial-gradient(900px 600px at 80% 20%, rgba(255,209,220,.08), transparent 60%),
+        linear-gradient(160deg, var(--bg), #120914);
+      color: var(--ink);
+      font-family: var(--sans);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 24px;
+    }
+
+    .frame{
+      width:min(960px, 100%);
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: rgba(255,255,255,.70);
+      gap: 10px;
+      flex-wrap:wrap;
+    }
+    .dots{display:flex;gap:6px;align-items:center}
+    .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.22)}
+    .dots span:nth-child(1){background:#ff5c7a}
+    .dots span:nth-child(2){background:#ffd166}
+    .dots span:nth-child(3){background:#06d6a0}
+
+    .stage{
+      min-height: 640px;
+      padding: 22px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .card{
+      width:min(820px, 100%);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 20px;
+      background: var(--panel);
+      padding: 22px;
+      overflow:hidden;
+    }
+
+    .line{
+      font-family: var(--mono);
+      font-size: 16px;
+      line-height: 1.9;
+      color: rgba(255,255,255,.88);
+      white-space: pre-wrap;
+      min-height: 230px;
+    }
+    .line .muted{ color: var(--muted); }
+    .cursor{
+      display:inline-block;
+      width: 10px;
+      animation: blink 1.05s step-end infinite;
+      color: rgba(255,255,255,.70);
+    }
+    @keyframes blink{ 50% { opacity:0; } }
+
+    .controls{
+      margin-top: 18px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap: 10px;
+      flex-wrap:wrap;
+    }
+    .btnrow{display:flex;gap:10px;flex-wrap:wrap}
+
+    button{
+      cursor:pointer;
+      border-radius: 14px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.07);
+      color: var(--ink);
+      transition: transform .06s ease, background .2s ease;
+      font-family: var(--sans);
+      font-size: 14px;
+    }
+    button:hover{ background: rgba(255,255,255,.10); }
+    button:active{ transform: scale(.99); }
+    .primary{
+      background: linear-gradient(135deg, rgba(255,77,125,.45), rgba(255,77,125,.18));
+      border-color: rgba(255,77,125,.55);
+    }
+
+    .meta{
+      color: rgba(255,255,255,.55);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    /* Kiss gate */
+    .gate{
+      display:none;
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 18px;
+      background: rgba(255,255,255,.04);
+    }
+    .meter{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 14px;
+      flex-wrap:wrap;
+    }
+    .label{
+      color: rgba(255,255,255,.70);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height:1.6;
+    }
+    .kissCount{
+      font-family: var(--mono);
+      font-size: 12px;
+      color: rgba(255,255,255,.75);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      white-space:nowrap;
+    }
+
+    /* Day counter panel */
+    .counter{
+      display:none;
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid rgba(255,77,125,.25);
+      border-radius: 18px;
+      background: rgba(255,77,125,.06);
+    }
+    .counter .big{
+      font-family: var(--mono);
+      font-size: 30px;
+      letter-spacing:-.03em;
+      color: rgba(255,255,255,.92);
+    }
+
+    /* Full letter "handwritten" sheet */
+    .sheet{
+      display:none;
+      margin-top: 14px;
+      padding: 18px 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      max-height: 52vh;
+      overflow:auto;
+    }
+    .hand{
+      font-family: var(--hand);
+      font-size: 22px;
+      line-height: 1.9;
+      color: rgba(255,255,255,.90);
+      letter-spacing: .01em;
+      white-space: pre-wrap; /* preserves exact line breaks */
+    }
+
+    /* floating hearts */
+    .heart{
+      position:fixed;
+      pointer-events:none;
+      font-size: 18px;
+      transform: translate(-50%, -50%);
+      opacity: .95;
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,.45));
+      animation: floatUp 900ms ease-out forwards;
+    }
+    @keyframes floatUp{
+      0%{ transform: translate(-50%, -50%) scale(.95); opacity:.95;}
+      100%{ transform: translate(-50%, calc(-50% - 90px)) scale(1.35); opacity:0;}
+    }
+
+    @media (max-width: 520px){
+      .stage{ min-height: 760px; padding: 16px; }
+      .card{ padding: 16px; }
+      .line{ font-size: 14px; min-height: 280px; }
+      .hand{ font-size: 18px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="frame">
+    <div class="topbar">
+      <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="meta" id="hint">Space — continue (or kiss, when asked)</div>
+    </div>
+
+    <div class="stage">
+      <div class="card">
+        <div class="line" id="text"></div>
+
+        <!-- Kiss gate -->
+        <div class="gate" id="gate">
+          <div class="meter">
+            <div>
+              <div class="label" id="gateLabel">kiss me</div>
+              <div class="meta"><span class="muted">(you know how many.)</span></div>
+            </div>
+
+            <div class="btnrow" style="align-items:center;">
+              <div class="kissCount" id="kissCount">0 kisses</div>
+              <button class="primary" id="kissBtn">kiss</button>
+              <button id="undoBtn">undo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Day counter reveal -->
+        <div class="counter" id="counter">
+          <div class="meta">days since our first date (Feb 15, 2017)</div>
+          <div class="big"><span id="days">—</span> days</div>
+        </div>
+
+        <!-- Full handwritten letter -->
+        <div class="sheet" id="sheet">
+          <div class="hand" id="fullLetter"></div>
+        </div>
+
+        <div class="controls">
+          <div class="meta" id="status"></div>
+          <div class="btnrow">
+            <button id="backBtn">back</button>
+            <button class="primary" id="nextBtn">next</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+/***********************
+ * SETTINGS
+ ***********************/
+const FIRST_DATE = "2017-02-15";
+const KISSES_PER_GATE = 12;
+const STORAGE_KEY = "loveletter_gate_progress_v5";
+
+/***********************
+ * FULL EXACT TEXT (preserve line breaks)
+ ***********************/
+const FULL_LETTER_TEXT = `My love,
+
+Here is my valentine's confession-esque love letter for you.
+
+Missing you is such a strange feeling. I miss you so much in my everyday and while doing the most mundane things.
+
+While I'm brushing my teeth (hoping you'd come behind me and grab me and start brushing as well). While I'm making my coffee (and not having to be quiet but then feeling an odd sadness about it). When I'm walking and my hands are cold (and I have them in my pocket but the pocket feels too spacious because it's missing the exact volume of your hand in mine).
+
+Sometimes it's not even a feeling, it's a physical sensation. My body remembers you in sudden, constant ways that would be too painful for my mind to hold all at once.
+
+Sometimes I fear how fearlessly I love you. I could list a million reasons why I love you the way I do, but it's also simultaneously the most unjustifiable thing. Because it just is. Like gravity. And it's so many reasons and yet, it's unquantifiable.
+
+It's not your face, though I love your face. It's not your voice, though I hear it in my head all the time when I'm alone, calming me. It's not the way you make me feel so silly, though you do, constantly, and I hate how much I enjoy it. Is it the way I can sit next to you and let the world be whatever it is and still feel safe? Or the fact that your love has softened the tensed up and activated, rigid parts of me while strengthening the parts that I never thought could be so strong?
+
+I wish it wasn't so hard to put into words this particular longing you make me feel. I long for your presence, your energy around me. The little habits and routines we have when we are together. The way time feels when we are together. And I miss all of it. I miss it especially in the future tense. All the times you or I say "we will," it aches and for a second, my heart contracts.
+
+But I love you still, and in a way that feels inevitable. Like we were always going to find each other, somehow, somewhere –– and also like how did we get so lucky? Sometimes I wonder if you know what you do to me.
+
+You make me want to be better, you make me want to take care of myself, you make me want to stay alive and seek being alive in a way that feels good and happy and whole. You make me want to build a life that can hold all this love I feel for you without anything ever having to shrink or contract.
+
+I know that there is so much going on right now. I am with you. I am right here, and so are you. Even when you are sleeping, I am carrying you with me.
+
+I wish I could just hold your face in my hands right now. I wish I could put my hand on your chest right now. I wish I could sit with you somewhere ordinary and feel extraordinary about it (like I always do with you) right now.
+
+Thank you. For all the mornings, all the midnights. For being you. For being mine.
+
+Yours, always,
+N`;
+
+/***********************
+ * Breathing screens (DO NOT CHANGE TEXT: exact sentences only)
+ * Kisses at:
+ * A) right before letter starts (after “I wrote you a letter”)
+ * B) midpoint
+ * C) after letter ends -> day counter -> next shows handwritten full letter
+ ***********************/
+const SCENES = [
+  { type:"text", text:["My love,"] },
+  { type:"text", text:["Here is my valentine's confession-esque love letter for you."] },
+
+  // A
+  { type:"gate", prompt:"Before I start… kiss me." },
+
+  // Letter begins — exact text, split into 1–2 sentence screens
+  { type:"text", text:["Missing you is such a strange feeling."] },
+  { type:"text", text:["I miss you so much in my everyday and while doing the most mundane things."] },
+
+  { type:"text", text:["While I'm brushing my teeth (hoping you'd come behind me and grab me and start brushing as well)."] },
+  { type:"text", text:["While I'm making my coffee (and not having to be quiet but then feeling an odd sadness about it)."] },
+  { type:"text", text:["When I'm walking and my hands are cold (and I have them in my pocket but the pocket feels too spacious because it's missing the exact volume of your hand in mine)."] },
+
+  { type:"text", text:["Sometimes it's not even a feeling, it's a physical sensation."] },
+  { type:"text", text:["My body remembers you in sudden, constant ways that would be too painful for my mind to hold all at once."] },
+
+  { type:"text", text:["Sometimes I fear how fearlessly I love you."] },
+  { type:"text", text:["I could list a million reasons why I love you the way I do, but it's also simultaneously the most unjustifiable thing."] },
+  { type:"text", text:["Because it just is."] },
+  { type:"text", text:["Like gravity."] },
+  { type:"text", text:["And it's so many reasons and yet, it's unquantifiable."] },
+
+  // B (midpoint)
+  { type:"gate", prompt:"Pause. Kiss me again." },
+
+  { type:"text", text:["It's not your face, though I love your face."] },
+  { type:"text", text:["It's not your voice, though I hear it in my head all the time when I'm alone, calming me."] },
+  { type:"text", text:["It's not the way you make me feel so silly, though you do, constantly, and I hate how much I enjoy it."] },
+  { type:"text", text:["Is it the way I can sit next to you and let the world be whatever it is and still feel safe?"] },
+  { type:"text", text:["Or the fact that your love has softened the tensed up and activated, rigid parts of me while strengthening the parts that I never thought could be so strong?"] },
+
+  { type:"text", text:["I wish it wasn't so hard to put into words this particular longing you make me feel."] },
+  { type:"text", text:["I long for your presence, your energy around me."] },
+  { type:"text", text:["The little habits and routines we have when we are together."] },
+  { type:"text", text:["The way time feels when we are together."] },
+  { type:"text", text:["And I miss all of it."] },
+  { type:"text", text:["I miss it especially in the future tense."] },
+  { type:"text", text:["All the times you or I say \"we will,\" it aches and for a second, my heart contracts."] },
+
+  { type:"text", text:["But I love you still, and in a way that feels inevitable."] },
+  { type:"text", text:["Like we were always going to find each other, somehow, somewhere –– and also like how did we get so lucky?"] },
+  { type:"text", text:["Sometimes I wonder if you know what you do to me."] },
+
+  { type:"text", text:["You make me want to be better, you make me want to take care of myself, you make me want to stay alive and seek being alive in a way that feels good and happy and whole."] },
+  { type:"text", text:["You make me want to build a life that can hold all this love I feel for you without anything ever having to shrink or contract."] },
+
+  { type:"text", text:["I know that there is so much going on right now."] },
+  { type:"text", text:["I am with you."] },
+  { type:"text", text:["I am right here, and so are you."] },
+  { type:"text", text:["Even when you are sleeping, I am carrying you with me."] },
+
+  { type:"text", text:["I wish I could just hold your face in my hands right now."] },
+  { type:"text", text:["I wish I could put my hand on your chest right now."] },
+  { type:"text", text:["I wish I could sit with you somewhere ordinary and feel extraordinary about it (like I always do with you) right now."] },
+
+  { type:"text", text:["Thank you."] },
+  { type:"text", text:["For all the mornings, all the midnights."] },
+  { type:"text", text:["For being you."] },
+  { type:"text", text:["For being mine."] },
+
+  { type:"text", text:["Yours, always,", "N"] },
+
+  // C (one kiss)
+  { type:"gate", prompt:"Okay, if you kiss me just one more time, I can share something crazy with you.", oneKiss:true },
+
+  // Day counter reveal
+  { type:"days", text:["It’s been…"] },
+
+  // Full handwritten letter
+  { type:"hand", text:["Here it is, all at once."] }
+];
+
+/***********************
+ * Typing pace
+ ***********************/
+const SPEED = {
+  base: 13,
+  punctuation: 140,
+  newline: 230,
+  scene: 220
+};
+
+/***********************
+ * UI + logic
+ ***********************/
+const $ = (id) => document.getElementById(id);
+
+const textEl = $("text");
+const nextBtn = $("nextBtn");
+const backBtn = $("backBtn");
+const statusEl = $("status");
+const hintEl = $("hint");
+
+const gateEl = $("gate");
+const gateLabel = $("gateLabel");
+const kissCountEl = $("kissCount");
+const kissBtn = $("kissBtn");
+const undoBtn = $("undoBtn");
+
+const counterEl = $("counter");
+const daysEl = $("days");
+
+const sheetEl = $("sheet");
+const fullLetterEl = $("fullLetter");
+
+let idx = 0;
+let typing = false;
+
+// per-gate tracking
+let gateProgress = 0;
+let gateNeed = KISSES_PER_GATE;
+
+function popHeart(x,y){
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.textContent = Math.random() < .5 ? "💋" : "❤️";
+  heart.style.left = x + "px";
+  heart.style.top = y + "px";
+  document.body.appendChild(heart);
+  setTimeout(()=> heart.remove(), 950);
+}
+
+function parseLocalNoon(yyyyMmDd){
+  const [y,m,d] = yyyyMmDd.split("-").map(Number);
+  return new Date(y, m-1, d, 12, 0, 0);
+}
+function todayLocalNoon(){
+  const n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12, 0, 0);
+}
+function daysBetween(a,b){
+  const ms = 24*60*60*1000;
+  return Math.round((b - a) / ms);
+}
+function computeDays(){
+  return daysBetween(parseLocalNoon(FIRST_DATE), todayLocalNoon());
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return { idx:0, gateProgress: 0, gateNeed: KISSES_PER_GATE };
+    const obj = JSON.parse(raw);
+    return {
+      idx: typeof obj.idx === "number" ? obj.idx : 0,
+      gateProgress: typeof obj.gateProgress === "number" ? obj.gateProgress : 0,
+      gateNeed: typeof obj.gateNeed === "number" ? obj.gateNeed : KISSES_PER_GATE
+    };
+  } catch {
+    return { idx:0, gateProgress: 0, gateNeed: KISSES_PER_GATE };
+  }
+}
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ idx, gateProgress, gateNeed }));
+}
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+async function typeText(lines){
+  typing = true;
+  nextBtn.disabled = true;
+  backBtn.disabled = true;
+
+  const full = lines.join("\n");
+  textEl.textContent = "";
+
+  let out = "";
+  for(let i=0;i<full.length;i++){
+    const ch = full[i];
+    out += ch;
+    textEl.textContent = out;
+
+    let delay = SPEED.base;
+    if(ch === "\n") delay += SPEED.newline;
+    if(".!?,".includes(ch)) delay += SPEED.punctuation;
+
+    await sleep(delay);
+  }
+
+  textEl.innerHTML = full.replaceAll("\n", "<br>") + "<span class='cursor'>▍</span>";
+  await sleep(SPEED.scene);
+
+  typing = false;
+  backBtn.disabled = (idx === 0);
+  nextBtn.disabled = false;
+}
+
+function hideAllExtras(){
+  gateEl.style.display = "none";
+  counterEl.style.display = "none";
+  sheetEl.style.display = "none";
+  statusEl.textContent = "";
+}
+
+function updateKissBadge(){
+  const n = gateProgress;
+  kissCountEl.textContent = `${n} kiss${n === 1 ? "" : "es"}`;
+}
+
+function showGate(prompt, need){
+  gateEl.style.display = "block";
+  gateLabel.textContent = prompt;
+  gateNeed = need;
+  gateProgress = 0;             // reset when gate appears
+  updateKissBadge();
+  nextBtn.disabled = true;      // locked until done
+  hintEl.textContent = "Space — kiss (here)";
+}
+
+function showDays(){
+  counterEl.style.display = "block";
+  daysEl.textContent = String(computeDays());
+}
+
+function showHandwritten(){
+  sheetEl.style.display = "block";
+  fullLetterEl.textContent = FULL_LETTER_TEXT; // preserves breaks via CSS
+}
+
+async function showScene(i){
+  idx = Math.max(0, Math.min(SCENES.length - 1, i));
+  const scene = SCENES[idx];
+
+  backBtn.disabled = (idx === 0);
+  hideAllExtras();
+
+  if(scene.type === "gate"){
+    const need = scene.oneKiss ? 1 : KISSES_PER_GATE;
+    await typeText([scene.prompt, "", "(you know how many.)"]);
+    textEl.innerHTML = `${scene.prompt}<br><br><span class="muted">(you know how many.)</span><span class="cursor">▍</span>`;
+    showGate(scene.prompt, need);
+  } else if(scene.type === "days"){
+    await typeText(scene.text);
+    showDays();
+    hintEl.textContent = "Space — continue";
+  } else if(scene.type === "hand"){
+    await typeText(scene.text);
+    showHandwritten();
+    hintEl.textContent = "Space — continue";
+  } else {
+    await typeText(scene.text);
+    hintEl.textContent = "Space — continue";
+  }
+
+  saveState();
+}
+
+function canGoNext(){
+  const scene = SCENES[idx];
+  if(scene.type === "gate") return gateProgress >= gateNeed;
+  return true;
+}
+
+function goNext(){
+  if(typing) return;
+  if(!canGoNext()) return;
+  if(idx < SCENES.length - 1){
+    idx += 1;
+    showScene(idx);
+  }
+}
+
+function goBack(){
+  if(typing) return;
+  if(idx > 0){
+    idx -= 1;
+    showScene(idx);
+  }
+}
+
+function addKiss(x,y){
+  const scene = SCENES[idx];
+  if(scene.type !== "gate") return;
+
+  gateProgress = Math.min(gateNeed, gateProgress + 1);
+  updateKissBadge();
+  if(x != null && y != null) popHeart(x,y);
+
+  // unlock & auto-advance when complete (no “okay okay” text)
+  if(gateProgress >= gateNeed){
+    nextBtn.disabled = false;
+    setTimeout(()=> goNext(), 420);
+  } else {
+    nextBtn.disabled = true;
+  }
+
+  saveState();
+}
+
+function undoKiss(){
+  const scene = SCENES[idx];
+  if(scene.type !== "gate") return;
+
+  gateProgress = Math.max(0, gateProgress - 1);
+  updateKissBadge();
+  nextBtn.disabled = gateProgress < gateNeed;
+  saveState();
+}
+
+/***********************
+ * Keyboard behavior
+ * Spacebar: if on gate → add kiss; else → next
+ * Enter: next
+ * Backspace: back
+ ***********************/
+function isTypingTarget(el){
+  return el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
+}
+
+document.addEventListener("keydown", (e)=>{
+  if(isTypingTarget(e.target)) return;
+
+  const key = e.key;
+
+  if(key === " "){
+    e.preventDefault();
+    const scene = SCENES[idx];
+    if(scene.type === "gate"){
+      addKiss(window.innerWidth * 0.5, window.innerHeight * 0.42);
+    } else {
+      goNext();
+    }
+    return;
+  }
+
+  if(key === "Enter"){
+    e.preventDefault();
+    goNext();
+    return;
+  }
+
+  if(key === "Backspace"){
+    e.preventDefault();
+    goBack();
+    return;
+  }
+});
+
+nextBtn.addEventListener("click", goNext);
+backBtn.addEventListener("click", goBack);
+kissBtn.addEventListener("click", (e)=> addKiss(e.clientX, e.clientY));
+undoBtn.addEventListener("click", undoKiss);
+
+/***********************
+ * Init
+ ***********************/
+(function init(){
+  const st = loadState();
+  idx = st.idx;
+
+  if(idx < 0 || idx >= SCENES.length) idx = 0;
+
+  // We intentionally reset gateProgress whenever a gate appears,
+  // so no need to restore it.
+  showScene(idx);
+})();
+</script>
+</body>
+</html>
